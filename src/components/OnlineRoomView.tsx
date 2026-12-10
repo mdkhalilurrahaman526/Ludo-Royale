@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { WifiOff } from 'lucide-react';
-import { GAME_ASSETS } from '../shared/gameAssets.ts';
+import { soundEngine } from '../client/soundEngine.ts';
+import { BackIcon, CreateRoomIcon, JoinRoomIcon } from './RoyaleIcons.tsx';
 
 interface OnlineRoomViewProps {
   serverOnline: boolean;
@@ -47,10 +48,13 @@ export function OnlineRoomView({
       <div className="max-w-lg mx-auto space-y-5">
         <button
           type="button"
-          onClick={onBack}
+          onClick={() => {
+            soundEngine.playClick();
+            onBack();
+          }}
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-400/70 bg-blue-900/85 hover:bg-blue-800 text-xs font-bold text-amber-200 cursor-pointer shadow-md"
         >
-          <img src={GAME_ASSETS.icons.back} alt="Back" className="w-6 h-6 object-contain" />
+          <BackIcon className="w-5 h-5" />
           <span>Back</span>
         </button>
 
@@ -70,12 +74,8 @@ export function OnlineRoomView({
         {/* Create Private Room Card */}
         <div className="rounded-3xl border-2 border-amber-400 bg-gradient-to-b from-blue-800/95 to-blue-950/95 p-6 shadow-2xl space-y-4">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl border border-amber-300/70 bg-blue-950/70 p-1 flex items-center justify-center shrink-0">
-              <img
-                src={GAME_ASSETS.icons.createRoom}
-                alt="Create Room"
-                className="w-full h-full object-contain"
-              />
+            <div className="w-14 h-14 rounded-2xl border border-amber-300/70 bg-blue-950/70 p-1.5 flex items-center justify-center shrink-0">
+              <CreateRoomIcon className="w-full h-full" />
             </div>
             <div>
               <h2 className="text-lg font-extrabold text-amber-300">CREATE ROOM</h2>
@@ -90,7 +90,10 @@ export function OnlineRoomView({
               <button
                 key={cnt}
                 type="button"
-                onClick={() => setMaxPlayers(cnt)}
+                onClick={() => {
+                  soundEngine.playClick();
+                  setMaxPlayers(cnt);
+                }}
                 className={`h-10 rounded-xl border-2 text-xs font-extrabold cursor-pointer ${
                   maxPlayers === cnt
                     ? 'border-amber-300 bg-amber-400 text-slate-950'
@@ -105,7 +108,10 @@ export function OnlineRoomView({
           <button
             type="button"
             disabled={busy !== null}
-            onClick={handleCreate}
+            onClick={() => {
+              soundEngine.playClick();
+              handleCreate();
+            }}
             className="w-full h-12 rounded-2xl glossy-gold-card bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 text-slate-950 font-extrabold text-sm tracking-wide cursor-pointer disabled:opacity-60"
           >
             {busy === 'create' ? 'CREATING ROOM...' : 'CREATE ROOM'}
@@ -118,12 +124,8 @@ export function OnlineRoomView({
           className="rounded-3xl border-2 border-amber-400 bg-gradient-to-b from-blue-800/95 to-blue-950/95 p-6 shadow-2xl space-y-4"
         >
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl border border-amber-300/70 bg-blue-950/70 p-1 flex items-center justify-center shrink-0">
-              <img
-                src={GAME_ASSETS.icons.joinRoom}
-                alt="Join Room"
-                className="w-full h-full object-contain"
-              />
+            <div className="w-14 h-14 rounded-2xl border border-amber-300/70 bg-blue-950/70 p-1.5 flex items-center justify-center shrink-0">
+              <JoinRoomIcon className="w-full h-full" />
             </div>
             <div>
               <h2 className="text-lg font-extrabold text-amber-300">JOIN ROOM</h2>
@@ -145,6 +147,7 @@ export function OnlineRoomView({
           <button
             type="submit"
             disabled={busy !== null}
+            onClick={() => soundEngine.playClick()}
             className="w-full h-12 rounded-2xl glossy-gold-card bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-700 text-slate-950 font-extrabold text-sm tracking-wide cursor-pointer disabled:opacity-60"
           >
             {busy === 'join' ? 'JOINING...' : 'JOIN ROOM'}

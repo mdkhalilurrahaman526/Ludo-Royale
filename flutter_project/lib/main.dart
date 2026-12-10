@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'app_assets.dart';
 import 'services/guest_identity_service.dart';
 import 'services/update_service.dart';
+import 'widgets/royale_icons.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,8 +42,12 @@ class _LudoRoyaleAppState extends State<LudoRoyaleApp> {
     final guest = await _identityService.loadOrCreate();
     if (mounted) setState(() => _guest = guest);
     await _updateService.checkPlayStoreUpdate();
-    final gh = await _updateService.checkGitHubReleaseUpdate();
-    if (mounted && gh != null) setState(() => _pendingApkUpdate = gh);
+    try {
+      final gh = await _updateService.checkGitHubReleaseUpdate();
+      if (mounted && gh != null) setState(() => _pendingApkUpdate = gh);
+    } catch (_) {
+      // Ignore network errors when checking updates offline
+    }
   }
 
   @override
@@ -64,13 +69,13 @@ class _LudoRoyaleAppState extends State<LudoRoyaleApp> {
           children: [
             Image.asset(AppAssets.mainBackground, fit: BoxFit.cover),
             Container(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
                   begin: Alignment.topCenter,
                   end: Alignment.bottomCenter,
                   colors: [
-                    const Color(0xFF040E2A).withValues(alpha: 0.34),
-                    const Color(0xFF040E2A).withValues(alpha: 0.50),
+                    Color(0x57040E2A),
+                    Color(0x80040E2A),
                   ],
                 ),
               ),
@@ -87,7 +92,17 @@ class _LudoRoyaleAppState extends State<LudoRoyaleApp> {
                             children: [
                               Row(
                                 children: [
-                                  Image.asset(AppAssets.playerAvatar, width: 42, height: 42, fit: BoxFit.contain),
+                                  Container(
+                                    width: 42,
+                                    height: 42,
+                                    decoration: BoxDecoration(
+                                      shape: BoxShape.circle,
+                                      border: Border.all(color: const Color(0xFFFACC15), width: 1.5),
+                                    ),
+                                    child: ClipOval(
+                                      child: Image.asset(AppAssets.playerAvatar, fit: BoxFit.cover),
+                                    ),
+                                  ),
                                   const SizedBox(width: 10),
                                   Text(
                                     _guest!.username,
@@ -97,20 +112,20 @@ class _LudoRoyaleAppState extends State<LudoRoyaleApp> {
                               ),
                               IconButton(
                                 onPressed: () {},
-                                icon: Image.asset(AppAssets.settingsIcon, width: 34, height: 34, fit: BoxFit.contain),
+                                icon: const RoyaleVectorIcon(kind: RoyaleIconKind.settings, size: 32),
                               ),
                             ],
                           ),
                           const Spacer(),
                           ClipRRect(
                             borderRadius: BorderRadius.circular(24),
-                            child: Image.asset(AppAssets.appLogo, width: 132, height: 152, fit: BoxFit.cover),
+                            child: Image.asset(AppAssets.appLogo, width: 112, height: 112, fit: BoxFit.cover),
                           ),
-                          const SizedBox(height: 12),
+                          const SizedBox(height: 10),
                           const Text(
                             'LUDO ROYALE',
                             style: TextStyle(
-                              fontSize: 34,
+                              fontSize: 32,
                               fontWeight: FontWeight.w900,
                               color: Color(0xFFFACC15),
                               letterSpacing: 1.2,
@@ -120,7 +135,7 @@ class _LudoRoyaleAppState extends State<LudoRoyaleApp> {
                           _ModeButton(
                             label: 'COMPUTER',
                             subtitle: 'Play offline against smart AI opponents',
-                            iconAsset: AppAssets.computerIcon,
+                            iconKind: RoyaleIconKind.computer,
                             gradientColors: const [Color(0xFF38BDF8), Color(0xFF1D4ED8)],
                             onTap: () {},
                           ),
@@ -128,7 +143,7 @@ class _LudoRoyaleAppState extends State<LudoRoyaleApp> {
                           _ModeButton(
                             label: 'PASS N PLAY',
                             subtitle: 'Play together on the same device offline',
-                            iconAsset: AppAssets.passNPlayIcon,
+                            iconKind: RoyaleIconKind.passNPlay,
                             gradientColors: const [Color(0xFF34D399), Color(0xFF047857)],
                             onTap: () {},
                           ),
@@ -136,7 +151,7 @@ class _LudoRoyaleAppState extends State<LudoRoyaleApp> {
                           _ModeButton(
                             label: 'ONLINE ROOM',
                             subtitle: 'Create or join a 6-digit private room',
-                            iconAsset: AppAssets.onlineRoomIcon,
+                            iconKind: RoyaleIconKind.onlineRoom,
                             gradientColors: const [Color(0xFFFCD34D), Color(0xFFD97706)],
                             darkText: true,
                             onTap: () {},
@@ -166,7 +181,7 @@ class _LudoRoyaleAppState extends State<LudoRoyaleApp> {
 class _ModeButton extends StatelessWidget {
   final String label;
   final String subtitle;
-  final String iconAsset;
+  final RoyaleIconKind iconKind;
   final List<Color> gradientColors;
   final bool darkText;
   final VoidCallback onTap;
@@ -174,7 +189,7 @@ class _ModeButton extends StatelessWidget {
   const _ModeButton({
     required this.label,
     required this.subtitle,
-    required this.iconAsset,
+    required this.iconKind,
     required this.gradientColors,
     this.darkText = false,
     required this.onTap,
@@ -198,11 +213,11 @@ class _ModeButton extends StatelessWidget {
               end: Alignment.bottomCenter,
               colors: gradientColors,
             ),
-            boxShadow: [
+            boxShadow: const [
               BoxShadow(
-                color: Colors.black.withValues(alpha: 0.35),
+                color: Color(0x59000000),
                 blurRadius: 14,
-                offset: const Offset(0, 6),
+                offset: Offset(0, 6),
               ),
             ],
           ),
@@ -211,13 +226,13 @@ class _ModeButton extends StatelessWidget {
               Container(
                 width: 58,
                 height: 58,
-                padding: const EdgeInsets.all(4),
+                padding: const EdgeInsets.all(6),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF07163B).withValues(alpha: 0.65),
+                  color: const Color(0xA607163B),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFFFDE047), width: 1.2),
                 ),
-                child: Image.asset(iconAsset, fit: BoxFit.contain),
+                child: RoyaleVectorIcon(kind: iconKind, size: 46),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -234,7 +249,7 @@ class _ModeButton extends StatelessWidget {
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
-                        color: fgColor.withValues(alpha: 0.85),
+                        color: fgColor.withAlpha(216),
                       ),
                     ),
                   ],

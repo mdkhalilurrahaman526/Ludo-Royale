@@ -5,7 +5,6 @@ plugins {
     id("com.android.application")
     id("kotlin-android")
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.google.gms.google-services")
 }
 
 val keystoreProperties = Properties()
@@ -15,7 +14,7 @@ if (keystorePropertiesFile.exists()) {
 }
 
 android {
-    namespace = "com.ludoroyale.game"
+    namespace = "com.ludoroyal.tanvir"
     compileSdk = 35
     ndkVersion = flutter.ndkVersion
 
@@ -29,11 +28,11 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.ludoroyale.game"
+        applicationId = "com.ludoroyal.tanvir"
         minSdk = 24
         targetSdk = 35
         versionCode = flutter.versionCode
-        versionName = flutter.versionName
+        versionName = "1.0"
         ndk {
             abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86_64")
         }
@@ -42,7 +41,7 @@ android {
     signingConfigs {
         create("release") {
             val storeFileProp = keystoreProperties.getProperty("storeFile") ?: System.getenv("ANDROID_KEYSTORE_PATH")
-            if (storeFileProp != null) {
+            if (!storeFileProp.isNullOrBlank() && file(storeFileProp).exists()) {
                 storeFile = file(storeFileProp)
                 storePassword = keystoreProperties.getProperty("storePassword") ?: System.getenv("ANDROID_KEYSTORE_PASSWORD")
                 keyAlias = keystoreProperties.getProperty("keyAlias") ?: System.getenv("ANDROID_KEY_ALIAS")
@@ -53,7 +52,8 @@ android {
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            val relSigning = signingConfigs.getByName("release")
+            signingConfig = if (relSigning.storeFile != null) relSigning else signingConfigs.getByName("debug")
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
@@ -63,4 +63,8 @@ android {
 
 flutter {
     source = "../.."
+}
+
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
 }

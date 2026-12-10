@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Check, Crown, Play, UserX } from 'lucide-react';
-import { GAME_ASSETS } from '../shared/gameAssets.ts';
+import { soundEngine } from '../client/soundEngine.ts';
 import type { RoomState } from '../shared/ludoTypes.ts';
 import { AvatarBadge } from './AvatarBadge.tsx';
+import { BackIcon, CopyCodeIcon, ShareIcon } from './RoyaleIcons.tsx';
 
 interface RoomLobbyViewProps {
   room: RoomState;
@@ -99,10 +100,13 @@ export function RoomLobbyView({
       <div className="max-w-xl mx-auto space-y-5">
         <button
           type="button"
-          onClick={onLeaveRoom}
+          onClick={() => {
+            soundEngine.playClick();
+            onLeaveRoom();
+          }}
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-400/70 bg-blue-900/85 hover:bg-blue-800 text-xs font-bold text-amber-200 cursor-pointer shadow-md"
         >
-          <img src={GAME_ASSETS.icons.back} alt="Leave Room" className="w-6 h-6 object-contain" />
+          <BackIcon className="w-5 h-5" />
           <span>Leave Room</span>
         </button>
 
@@ -118,28 +122,28 @@ export function RoomLobbyView({
             <div className="flex items-center justify-center gap-3 pt-1">
               <button
                 type="button"
-                onClick={copyCode}
+                onClick={() => {
+                  soundEngine.playClick();
+                  copyCode();
+                }}
                 className="h-10 px-4 rounded-xl border border-amber-300/70 bg-blue-900 hover:bg-blue-800 text-xs font-bold text-amber-200 inline-flex items-center gap-2 cursor-pointer"
               >
                 {copiedCode ? (
                   <Check size={16} className="text-emerald-400" />
                 ) : (
-                  <span className="w-5 h-5 rounded-md overflow-hidden inline-flex items-center justify-center shrink-0">
-                    <img
-                      src={GAME_ASSETS.icons.copyCode}
-                      alt="Copy Code"
-                      className="w-full h-full object-cover scale-110"
-                    />
-                  </span>
+                  <CopyCodeIcon className="w-5 h-5 shrink-0" />
                 )}
                 <span>{copiedCode ? 'Copied' : 'Copy Code'}</span>
               </button>
               <button
                 type="button"
-                onClick={shareRoom}
+                onClick={() => {
+                  soundEngine.playClick();
+                  shareRoom();
+                }}
                 className="h-10 px-4 rounded-xl border border-amber-300/70 bg-blue-900 hover:bg-blue-800 text-xs font-bold text-amber-200 inline-flex items-center gap-2 cursor-pointer"
               >
-                <img src={GAME_ASSETS.icons.share} alt="Share" className="w-5 h-5 object-contain shrink-0" />
+                <ShareIcon className="w-5 h-5 shrink-0" />
                 <span>{copiedInvite ? 'Link Copied' : 'Share Code'}</span>
               </button>
             </div>
@@ -168,7 +172,10 @@ export function RoomLobbyView({
                   key={cnt}
                   type="button"
                   disabled={!isHost || cnt < room.players.length}
-                  onClick={() => onUpdateMaxPlayers(cnt)}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    onUpdateMaxPlayers(cnt);
+                  }}
                   className={`h-8 px-3 rounded-lg border text-xs font-bold ${
                     room.settings.maxPlayers === cnt
                       ? 'border-amber-300 bg-amber-400 text-slate-950'
@@ -217,7 +224,10 @@ export function RoomLobbyView({
                   {isHost && !slot.isHost && (
                     <button
                       type="button"
-                      onClick={() => onKickPlayer(slot.id)}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        onKickPlayer(slot.id);
+                      }}
                       className="p-2 rounded-lg text-blue-300 hover:text-red-400 cursor-pointer"
                       title="Remove player"
                     >
@@ -233,7 +243,10 @@ export function RoomLobbyView({
             <button
               type="button"
               disabled={!canStart}
-              onClick={onStartGame}
+              onClick={() => {
+                soundEngine.playClick();
+                onStartGame();
+              }}
               className={`w-full h-13 rounded-2xl font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 ${
                 canStart
                   ? 'glossy-gold-card bg-gradient-to-b from-emerald-400 via-emerald-500 to-emerald-700 text-slate-950 cursor-pointer'

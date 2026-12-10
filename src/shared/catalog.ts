@@ -1,3 +1,9 @@
+import avatarEmeraldFalcon from '../assets/images/avatar_emerald_falcon_1796372695213.jpg';
+import avatarGoldChampion from '../assets/images/avatar_gold_champion_1796866097731.jpg';
+import avatarRoyalLion from '../assets/images/avatar_royal_lion_1796372695341.jpg';
+import avatarRubyPhoenix from '../assets/images/avatar_ruby_phoenix_1796372697755.jpg';
+import avatarSapphireKnight from '../assets/images/avatar_sapphire_knight_1796372695790.jpg';
+
 export interface AvatarOption {
   id: string;
   name: string;
@@ -119,31 +125,31 @@ export const AVATAR_OPTIONS: AvatarOption[] = [
   {
     id: 'royal_champion',
     name: 'Royal Champion',
-    imageUrl: '/assets/game/avatars/player_avatar.png',
+    imageUrl: avatarGoldChampion,
     accent: '#FACC15',
   },
   {
     id: 'royal_lion',
     name: 'Royal Lion',
-    imageUrl: '/src/assets/images/avatar_royal_lion_1796372695341.jpg',
+    imageUrl: avatarRoyalLion,
     accent: '#D97706',
   },
   {
     id: 'emerald_falcon',
     name: 'Emerald Falcon',
-    imageUrl: '/src/assets/images/avatar_emerald_falcon_1796372695213.jpg',
+    imageUrl: avatarEmeraldFalcon,
     accent: '#10B981',
   },
   {
     id: 'sapphire_knight',
     name: 'Sapphire Knight',
-    imageUrl: '/src/assets/images/avatar_sapphire_knight_1796372695790.jpg',
+    imageUrl: avatarSapphireKnight,
     accent: '#3B82F6',
   },
   {
     id: 'ruby_phoenix',
     name: 'Ruby Phoenix',
-    imageUrl: '/src/assets/images/avatar_ruby_phoenix_1796372697755.jpg',
+    imageUrl: avatarRubyPhoenix,
     accent: '#EF4444',
   },
   {

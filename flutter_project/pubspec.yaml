@@ -1,7 +1,7 @@
 name: ludo_royale
 description: Premium online & offline multiplayer Ludo game for Android with 6-digit private rooms, AI opponents, and automatic updates.
 publish_to: "none"
-version: 1.2.0+12
+version: 1.0.0+1
 
 environment:
   sdk: ">=3.4.0 <4.0.0"
@@ -34,24 +34,6 @@ dev_dependencies:
 flutter:
   uses-material-design: true
   assets:
-    - assets/backgrounds/main_background.png
-    - assets/logo/app_logo.png
-    - assets/icons/computer.png
-    - assets/icons/pass_n_play.png
-    - assets/icons/online_room.png
-    - assets/icons/create_room.png
-    - assets/icons/join_room.png
-    - assets/icons/settings.png
-    - assets/icons/sound.png
-    - assets/icons/music.png
-    - assets/icons/back.png
-    - assets/icons/home.png
-    - assets/icons/share.png
-    - assets/icons/copy_code.png
-    - assets/tokens/red_token.png
-    - assets/tokens/green_token.png
-    - assets/tokens/blue_token.png
-    - assets/tokens/yellow_token.png
-    - assets/dice/dice.png
-    - assets/avatars/player_avatar.png
-    - assets/decorative/victory_trophy.png
+    - assets/backgrounds/main_background.jpg
+    - assets/logo/app_logo.jpg
+    - assets/avatars/player_avatar.jpg

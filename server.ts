@@ -11,6 +11,7 @@ import {
   applyTokenMove,
   createGameState,
   getColorsForPlayerCount,
+  getSingleAutoMoveTokenId,
   skipTurnOnTimeout,
 } from './src/shared/ludoEngine.ts';
 import type { GameMode, PlayerColor, RoomSettings, RoomState } from './src/shared/ludoTypes.ts';
@@ -479,6 +480,36 @@ async function startServer() {
             tripleSixForfeited: result.tripleSixForfeited,
           });
           broadcastToRoom(room.code, { type: 'room:state', room });
+
+          const singleTokenId = getSingleAutoMoveTokenId(room.game);
+          if (singleTokenId !== null) {
+            const roomCode = room.code;
+            const rollerId = ctx.guestId;
+            const expectedTurn = room.game.turnNumber;
+            setTimeout(() => {
+              const liveRoom = rooms.get(roomCode);
+              if (!liveRoom || liveRoom.status !== 'PLAYING' || !liveRoom.game) return;
+              if (liveRoom.game.turnNumber !== expectedTurn) return;
+              const autoId = getSingleAutoMoveTokenId(liveRoom.game);
+              if (autoId !== singleTokenId) return;
+              try {
+                const moved = applyTokenMove(
+                  liveRoom.game,
+                  rollerId,
+                  autoId,
+                  liveRoom.settings.turnTimeoutSeconds
+                );
+                liveRoom.game = moved.state;
+                if (liveRoom.game.phase === 'GAME_OVER') {
+                  liveRoom.status = 'FINISHED';
+                }
+                broadcastToRoom(roomCode, { type: 'game:moved', move: moved.move });
+                broadcastToRoom(roomCode, { type: 'room:state', room: liveRoom });
+              } catch {
+                // Ignore if turn already resolved
+              }
+            }, 550);
+          }
         } catch (err) {
           ws.send(JSON.stringify({ type: 'error', message: (err as Error).message }));
         }
@@ -561,16 +592,25 @@ async function startServer() {
               now
             );
             broadcastToRoom(code, { type: 'room:state', room });
-          } else if (room.game.phase === 'WAITING_FOR_MOVE' && room.game.legalTokenIds.length > 0) {
-            const moved = applyTokenMove(
-              room.game,
-              activePlayer.id,
-              room.game.legalTokenIds[0],
-              room.settings.turnTimeoutSeconds,
-              now
-            );
-            room.game = moved.state;
-            if (room.game.phase === 'GAME_OVER') room.status = 'FINISHED';
+          } else if (room.game.phase === 'WAITING_FOR_MOVE') {
+            const singleId = getSingleAutoMoveTokenId(room.game);
+            if (singleId !== null) {
+              const moved = applyTokenMove(
+                room.game,
+                activePlayer.id,
+                singleId,
+                room.settings.turnTimeoutSeconds,
+                now
+              );
+              room.game = moved.state;
+              if (room.game.phase === 'GAME_OVER') room.status = 'FINISHED';
+            } else {
+              room.game = skipTurnOnTimeout(
+                room.game,
+                room.settings.turnTimeoutSeconds,
+                now
+              );
+            }
             broadcastToRoom(code, { type: 'room:state', room });
           }
         } catch {

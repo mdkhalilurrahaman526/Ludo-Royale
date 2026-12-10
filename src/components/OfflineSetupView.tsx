@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { Play } from 'lucide-react';
+import { soundEngine } from '../client/soundEngine.ts';
 import { AVATAR_OPTIONS } from '../shared/catalog.ts';
-import { GAME_ASSETS } from '../shared/gameAssets.ts';
 import { getColorsForPlayerCount } from '../shared/ludoEngine.ts';
 import type { AIDifficulty, PlayerColor, PlayerSlot } from '../shared/ludoTypes.ts';
 import { AvatarBadge } from './AvatarBadge.tsx';
+import { BackIcon, ComputerIcon, PassNPlayIcon } from './RoyaleIcons.tsx';
 
 interface OfflineSetupViewProps {
   guestId: string;
@@ -91,21 +92,24 @@ export function OfflineSetupView({
       <div className="max-w-lg mx-auto space-y-5">
         <button
           type="button"
-          onClick={onBack}
+          onClick={() => {
+            soundEngine.playClick();
+            onBack();
+          }}
           className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-amber-400/70 bg-blue-900/85 hover:bg-blue-800 text-xs font-bold text-amber-200 cursor-pointer shadow-md"
         >
-          <img src={GAME_ASSETS.icons.back} alt="Back" className="w-6 h-6 object-contain" />
+          <BackIcon className="w-5 h-5" />
           <span>Back</span>
         </button>
 
         <div className="rounded-3xl border-2 border-amber-400 bg-gradient-to-b from-blue-800/90 to-blue-950/95 p-6 shadow-2xl space-y-6">
           <div className="flex items-center gap-3">
-            <div className="w-14 h-14 rounded-2xl border border-amber-300/70 bg-blue-950/70 p-1 flex items-center justify-center shrink-0">
-              <img
-                src={modeKind === 'vs_ai' ? GAME_ASSETS.icons.computer : GAME_ASSETS.icons.passNPlay}
-                alt={modeKind === 'vs_ai' ? 'Computer Mode' : 'Pass N Play Mode'}
-                className="w-full h-full object-contain"
-              />
+            <div className="w-14 h-14 rounded-2xl border border-amber-300/70 bg-blue-950/70 p-1.5 flex items-center justify-center shrink-0">
+              {modeKind === 'vs_ai' ? (
+                <ComputerIcon className="w-full h-full" />
+              ) : (
+                <PassNPlayIcon className="w-full h-full" />
+              )}
             </div>
             <div>
               <h1 className="text-xl font-extrabold tracking-wide text-amber-300">
@@ -127,7 +131,10 @@ export function OfflineSetupView({
                 <button
                   key={cnt}
                   type="button"
-                  onClick={() => setPlayerCount(cnt)}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setPlayerCount(cnt);
+                  }}
                   className={`h-11 rounded-xl border-2 text-sm font-extrabold transition-all cursor-pointer ${
                     playerCount === cnt
                       ? 'border-amber-300 bg-gradient-to-b from-amber-300 to-amber-500 text-slate-950 shadow-md'
@@ -150,7 +157,10 @@ export function OfflineSetupView({
                     <button
                       key={lvl}
                       type="button"
-                      onClick={() => setDifficulty(lvl)}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setDifficulty(lvl);
+                      }}
                       className={`h-11 rounded-xl border-2 text-xs font-extrabold uppercase transition-all cursor-pointer ${
                         difficulty === lvl
                           ? 'border-amber-300 bg-gradient-to-b from-emerald-400 to-emerald-600 text-slate-950 shadow-md'
@@ -170,7 +180,10 @@ export function OfflineSetupView({
                     <button
                       key={color}
                       type="button"
-                      onClick={() => setHumanColor(color)}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setHumanColor(color);
+                      }}
                       className={`h-11 rounded-xl border-2 flex items-center justify-center gap-1.5 text-xs font-bold capitalize cursor-pointer ${
                         humanColor === color
                           ? 'border-amber-300 bg-blue-800 ring-2 ring-amber-300/60'
@@ -221,7 +234,10 @@ export function OfflineSetupView({
                         <button
                           key={c}
                           type="button"
-                          onClick={() => assignPassColor(idx, c)}
+                          onClick={() => {
+                            soundEngine.playClick();
+                            assignPassColor(idx, c);
+                          }}
                           aria-label={`Select ${c} for seat ${idx + 1}`}
                           className={`w-7 h-7 rounded-full border-2 cursor-pointer transition-transform ${COLOR_DOT[c]} ${
                             passColors[idx] === c ? 'scale-115 ring-2 ring-amber-300' : 'opacity-45 hover:opacity-80'
@@ -237,7 +253,10 @@ export function OfflineSetupView({
 
           <button
             type="button"
-            onClick={handleStart}
+            onClick={() => {
+              soundEngine.playClick();
+              handleStart();
+            }}
             className="w-full h-13 rounded-2xl glossy-gold-card bg-gradient-to-b from-amber-300 via-amber-400 to-amber-600 text-slate-950 font-extrabold text-base tracking-wide flex items-center justify-center gap-2 cursor-pointer"
           >
             <Play size={18} className="fill-slate-950" />

@@ -6,3 +6,17 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Flutter & Android build / local signing artifacts
+flutter_project/build/
+flutter_project/.dart_tool/
+flutter_project/.flutter-plugins
+flutter_project/.flutter-plugins-dependencies
+flutter_project/release_artifacts/
+flutter_project/android/.gradle/
+flutter_project/android/local.properties
+flutter_project/android/key.properties
+flutter_project/android/*.keystore
+flutter_project/android/*.jks
+flutter_project/android/app/debug/
+flutter_project/android/app/release/

@@ -31,8 +31,8 @@
 .royal-arena-bg {
   background-color: #07163b;
   background-image:
-    linear-gradient(180deg, rgba(4, 14, 42, 0.34) 0%, rgba(4, 14, 42, 0.48) 100%),
-    url('/assets/game/backgrounds/main_background.png');
+    linear-gradient(180deg, rgba(4, 14, 42, 0.25) 0%, rgba(4, 14, 42, 0.45) 100%),
+    url('./assets/images/ludo_royale_bg_1796866096787.jpg');
   background-size: cover, cover;
   background-position: center, center;
   background-repeat: no-repeat, no-repeat;
@@ -41,8 +41,8 @@
 .royal-play-bg {
   background-color: #0a2a6c;
   background-image:
-    linear-gradient(180deg, rgba(4, 14, 42, 0.16) 0%, rgba(4, 14, 42, 0.28) 100%),
-    url('/assets/game/backgrounds/main_background.png');
+    linear-gradient(180deg, rgba(4, 14, 42, 0.14) 0%, rgba(4, 14, 42, 0.28) 100%),
+    url('./assets/images/ludo_royale_bg_1796866096787.jpg');
   background-size: cover, cover;
   background-position: center, center;
   background-repeat: no-repeat, no-repeat;
@@ -70,16 +70,96 @@
 }
 
 .animate-dice-tumble {
-  animation: dice-tumble 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: dice-tumble 0.42s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .animate-dice-tumble-fast {
-  animation: dice-tumble 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: dice-tumble 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes token-halo-pulse {
+  0%, 100% {
+    transform: translate(-50%, -50%) scale(0.92);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate(-50%, -50%) scale(1.18);
+    opacity: 1;
+  }
+}
+
+.animate-token-halo {
+  animation: token-halo-pulse 1.3s ease-in-out infinite;
+}
+
+@keyframes win-sunburst-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.animate-win-sunburst {
+  animation: win-sunburst-spin 16s linear infinite;
+}
+
+@keyframes win-trophy-float {
+  0% {
+    transform: scale(0.4) translateY(18px);
+    opacity: 0;
+  }
+  55% {
+    transform: scale(1.08) translateY(-4px);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes win-trophy-bob {
+  0%, 100% { transform: translateY(0px) scale(1); }
+  50% { transform: translateY(-6px) scale(1.03); }
+}
+
+.animate-win-trophy {
+  animation:
+    win-trophy-float 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+    win-trophy-bob 2.8s ease-in-out 0.7s infinite;
+}
+
+@keyframes win-modal-pop {
+  0% {
+    transform: scale(0.88) translateY(20px);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-win-modal {
+  animation: win-modal-pop 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes win-sparkle-twinkle {
+  0%, 100% { transform: scale(0.75) rotate(0deg); opacity: 0.45; }
+  50% { transform: scale(1.25) rotate(18deg); opacity: 1; }
+}
+
+.animate-win-sparkle {
+  animation: win-sparkle-twinkle 1.8s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-dice-tumble,
-  .animate-dice-tumble-fast {
+  .animate-dice-tumble-fast,
+  .animate-token-halo,
+  .animate-win-sunburst,
+  .animate-win-trophy,
+  .animate-win-modal,
+  .animate-win-sparkle {
     animation: none !important;
   }
 }
+

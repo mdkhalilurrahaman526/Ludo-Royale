@@ -141,6 +141,7 @@ export function createGameState(params: {
     rankings: [],
     turnDeadline: now + timeoutMs,
     lastMove: null,
+    lastRoll: null,
     turnNumber: 1,
     startedAt: now,
     finishedAt: null,
@@ -183,6 +184,7 @@ export function cloneGameState(state: LudoGameState): LudoGameState {
     legalTokenIds: [...state.legalTokenIds],
     rankings: [...state.rankings],
     lastMove: state.lastMove ? { ...state.lastMove, captured: [...state.lastMove.captured] } : null,
+    lastRoll: state.lastRoll ? { ...state.lastRoll } : null,
   };
 }
 
@@ -233,6 +235,14 @@ export function applyDiceRoll(
     next.currentTurnIndex = findNextActivePlayerIndex(next, next.currentTurnIndex);
     next.turnNumber += 1;
     next.turnDeadline = now + turnTimeoutSeconds * 1000;
+    next.lastRoll = {
+      playerId: player.id,
+      color: player.color,
+      diceValue,
+      autoPassed: true,
+      tripleSixForfeited: true,
+      timestamp: now,
+    };
     return { state: next, autoPassed: true, tripleSixForfeited: true };
   }
 
@@ -245,12 +255,33 @@ export function applyDiceRoll(
     next.currentTurnIndex = findNextActivePlayerIndex(next, next.currentTurnIndex);
     next.turnNumber += 1;
     next.turnDeadline = now + turnTimeoutSeconds * 1000;
+    next.lastRoll = {
+      playerId: player.id,
+      color: player.color,
+      diceValue,
+      autoPassed: true,
+      tripleSixForfeited: false,
+      timestamp: now,
+    };
     return { state: next, autoPassed: true, tripleSixForfeited: false };
   }
 
   next.phase = 'WAITING_FOR_MOVE';
   next.turnDeadline = now + turnTimeoutSeconds * 1000;
+  next.lastRoll = {
+    playerId: player.id,
+    color: player.color,
+    diceValue,
+    autoPassed: false,
+    tripleSixForfeited: false,
+    timestamp: now,
+  };
   return { state: next, autoPassed: false, tripleSixForfeited: false };
+}
+
+export function getSingleAutoMoveTokenId(state: LudoGameState): number | null {
+  if (state.phase !== 'WAITING_FOR_MOVE') return null;
+  return state.legalTokenIds.length === 1 ? state.legalTokenIds[0] : null;
 }
 
 export function skipTurnOnTimeout(

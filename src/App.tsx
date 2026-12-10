@@ -8,7 +8,7 @@ import {
   saveGuestPrefs,
   type AppSettingsData,
 } from './client/localStore.ts';
-import { soundEngine } from './client/soundEngine.ts';
+import { soundEngine, type MusicTheme } from './client/soundEngine.ts';
 import { AvatarBadge } from './components/AvatarBadge.tsx';
 import { GameArena } from './components/GameArena.tsx';
 import { OfflineSetupView } from './components/OfflineSetupView.tsx';
@@ -16,9 +16,21 @@ import { OnlineRoomView } from './components/OnlineRoomView.tsx';
 import { RoomLobbyView } from './components/RoomLobbyView.tsx';
 import { SettingsModal } from './components/SettingsModal.tsx';
 import { AVATAR_OPTIONS, UI_STRINGS } from './shared/catalog.ts';
+import {
+  ComputerIcon,
+  MusicIcon,
+  OnlineRoomIcon,
+  PassNPlayIcon,
+  SettingsIcon,
+} from './components/RoyaleIcons.tsx';
 import { GAME_ASSETS } from './shared/gameAssets.ts';
 import { chooseAITokenMove } from './shared/ludoAI.ts';
-import { applyDiceRoll, applyTokenMove, createGameState } from './shared/ludoEngine.ts';
+import {
+  applyDiceRoll,
+  applyTokenMove,
+  createGameState,
+  getSingleAutoMoveTokenId,
+} from './shared/ludoEngine.ts';
 import type { LudoGameState, PlayerSlot, RoomState } from './shared/ludoTypes.ts';
 
 type ActiveScreen =
@@ -161,32 +173,31 @@ export default function App() {
     if (!current || !current.isAI) return;
 
     const isFast = settings.gameSpeed === 'fast';
-    const hopStepMs = isFast ? 48 : 90;
+    const hopStepMs = isFast ? 115 : 220;
     let delayMs =
       offlineGame.phase === 'WAITING_FOR_ROLL'
         ? isFast
-          ? 180
-          : 340
+          ? 280
+          : 540
         : isFast
-        ? 200
-        : 400;
+        ? 260
+        : 480;
 
     if (offlineGame.phase === 'WAITING_FOR_ROLL' && offlineGame.lastMove) {
       const steps =
         offlineGame.lastMove.fromProgress >= 0
           ? Math.max(0, offlineGame.lastMove.toProgress - offlineGame.lastMove.fromProgress)
           : 0;
-      const hopDuration = steps > 1 ? 16 + steps * hopStepMs : 0;
+      const hopDuration = steps > 1 ? 24 + steps * hopStepMs : 0;
       const elapsed = Math.max(0, Date.now() - offlineGame.lastMove.timestamp);
       const remainingHop = Math.max(0, hopDuration - elapsed);
-      delayMs = Math.max(delayMs, remainingHop + (isFast ? 100 : 180));
+      delayMs = Math.max(delayMs, remainingHop + (isFast ? 140 : 280));
     }
 
     const timer = window.setTimeout(() => {
       try {
         if (offlineGame.phase === 'WAITING_FOR_ROLL') {
           const dice = Math.floor(Math.random() * 6) + 1;
-          soundEngine.playDiceRoll();
           const rolled = applyDiceRoll(offlineGame, current.id, dice);
           setOfflineGame(rolled.state);
         } else if (offlineGame.phase === 'WAITING_FOR_MOVE') {
@@ -194,6 +205,27 @@ export default function App() {
           const moved = applyTokenMove(offlineGame, current.id, chosen);
           setOfflineGame(moved.state);
         }
+      } catch {
+        // Ignore
+      }
+    }, delayMs);
+
+    return () => clearTimeout(timer);
+  }, [screen, offlineGame, settings.gameSpeed]);
+
+  // Auto-move when human player has only 1 legal token to move
+  useEffect(() => {
+    if (screen !== 'offline_game' || !offlineGame || offlineGame.phase !== 'WAITING_FOR_MOVE') return;
+    const current = offlineGame.players[offlineGame.currentTurnIndex];
+    if (!current || current.isAI) return;
+    const singleId = getSingleAutoMoveTokenId(offlineGame);
+    if (singleId === null) return;
+
+    const isFast = settings.gameSpeed === 'fast';
+    const delayMs = isFast ? 300 : 540;
+    const timer = window.setTimeout(() => {
+      try {
+        setOfflineGame(applyTokenMove(offlineGame, current.id, singleId).state);
       } catch {
         // Ignore
       }
@@ -305,6 +337,25 @@ export default function App() {
     }));
   };
 
+  const toggleMusic = () => {
+    setSettings((prev) => ({
+      ...prev,
+      audio: { ...prev.audio, music: !prev.audio.music },
+    }));
+  };
+
+  const cycleMusicTheme = () => {
+    const order: MusicTheme[] = ['royal_lounge', 'starlight', 'zen_breeze'];
+    setSettings((prev) => {
+      const current = prev.audio.musicTheme ?? 'royal_lounge';
+      const next = order[(order.indexOf(current) + 1) % order.length];
+      return {
+        ...prev,
+        audio: { ...prev.audio, music: true, musicTheme: next },
+      };
+    });
+  };
+
   const toggleGameSpeed = () => {
     setSettings((prev) => ({
       ...prev,
@@ -363,8 +414,12 @@ export default function App() {
         localPlayerIds={localHumanIds}
         isOnline={false}
         sfxEnabled={settings.audio.sfx}
+        musicEnabled={settings.audio.music}
+        musicTheme={settings.audio.musicTheme ?? 'royal_lounge'}
         gameSpeed={settings.gameSpeed}
         onToggleSfx={toggleSfx}
+        onToggleMusic={toggleMusic}
+        onCycleMusicTheme={cycleMusicTheme}
         onToggleSpeed={toggleGameSpeed}
         onRollDice={() => {
           const current = offlineGame.players[offlineGame.currentTurnIndex];
@@ -424,8 +479,12 @@ export default function App() {
         localPlayerIds={[guestId]}
         isOnline={true}
         sfxEnabled={settings.audio.sfx}
+        musicEnabled={settings.audio.music}
+        musicTheme={settings.audio.musicTheme ?? 'royal_lounge'}
         gameSpeed={settings.gameSpeed}
         onToggleSfx={toggleSfx}
+        onToggleMusic={toggleMusic}
+        onCycleMusicTheme={cycleMusicTheme}
         onToggleSpeed={toggleGameSpeed}
         onRollDice={() => sendWs({ type: 'game:roll' })}
         onMoveToken={(tokenId) => sendWs({ type: 'game:move', tokenId })}
@@ -445,7 +504,7 @@ export default function App() {
       dir={settings.language === 'ar' ? 'rtl' : 'ltr'}
       className="min-h-screen royal-arena-bg text-white flex flex-col justify-between relative overflow-hidden"
     >
-      {/* Top Bar: Guest Name Badge & Settings Gear */}
+      {/* Top Bar: Guest Name Badge & Music / Settings */}
       <header className="relative z-10 max-w-2xl w-full mx-auto px-4 pt-4 flex items-center justify-between gap-4">
         <button
           type="button"
@@ -461,43 +520,55 @@ export default function App() {
           <Pencil size={13} className="text-amber-300 shrink-0" />
         </button>
 
-        <button
-          type="button"
-          onClick={() => {
-            soundEngine.playClick();
-            setShowSettings(true);
-          }}
-          aria-label={strings.settings}
-          className="w-11 h-11 rounded-2xl border-2 border-amber-400/80 bg-blue-900/90 hover:bg-blue-800 p-1.5 flex items-center justify-center cursor-pointer shadow-lg transition-transform active:scale-95"
-        >
-          <img src={GAME_ASSETS.icons.settings} alt={strings.settings} className="w-full h-full object-contain" />
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              toggleMusic();
+            }}
+            aria-label={settings.audio.music ? 'Mute background music' : 'Play background music'}
+            className="relative w-11 h-11 rounded-2xl border-2 border-amber-400/80 bg-blue-900/90 hover:bg-blue-800 p-1.5 flex items-center justify-center cursor-pointer shadow-lg transition-transform active:scale-95"
+          >
+            <MusicIcon
+              className={`w-full h-full transition-opacity ${
+                settings.audio.music ? 'opacity-100' : 'opacity-40 grayscale'
+              }`}
+            />
+            {!settings.audio.music && (
+              <span className="absolute w-7 h-0.5 bg-red-500 rotate-45 rounded-full pointer-events-none" />
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              soundEngine.playClick();
+              setShowSettings(true);
+            }}
+            aria-label={strings.settings}
+            className="w-11 h-11 rounded-2xl border-2 border-amber-400/80 bg-blue-900/90 hover:bg-blue-800 p-1.5 flex items-center justify-center cursor-pointer shadow-lg transition-transform active:scale-95"
+          >
+            <SettingsIcon className="w-full h-full" />
+          </button>
+        </div>
       </header>
 
       {/* Main Centered Logo + ONLY 3 Main Play Buttons */}
       <main className="relative z-10 max-w-md w-full mx-auto px-5 py-6 flex-1 flex flex-col items-center justify-center gap-7">
-        {/* Upper Logo Section */}
-        <div className="text-center space-y-3">
-          <div className="relative w-32 h-36 mx-auto rounded-3xl border-2 border-amber-300 shadow-[0_12px_32px_rgba(0,0,0,0.65)] overflow-hidden bg-[#060f2b]">
+        {/* Simple App Logo Section */}
+        <div className="text-center space-y-2.5">
+          <div className="w-28 h-28 mx-auto rounded-3xl border-2 border-amber-300 shadow-[0_10px_28px_rgba(0,0,0,0.6)] overflow-hidden bg-[#060f2b]">
             <img
               src={GAME_ASSETS.logo}
               alt="Ludo Royale Logo"
-              className="w-full h-full object-cover scale-115"
+              className="w-full h-full object-cover"
             />
           </div>
 
-          <div>
-            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500 drop-shadow-[0_3px_0_rgba(0,0,0,0.65)]">
-              LUDO ROYALE
-            </h1>
-            {/* Four Colored Token Dots */}
-            <div className="flex items-center justify-center gap-2.5 mt-2">
-              <span className="w-3.5 h-3.5 rounded-full bg-red-500 border border-white/80 shadow-sm" />
-              <span className="w-3.5 h-3.5 rounded-full bg-emerald-500 border border-white/80 shadow-sm" />
-              <span className="w-3.5 h-3.5 rounded-full bg-amber-400 border border-white/80 shadow-sm" />
-              <span className="w-3.5 h-3.5 rounded-full bg-blue-500 border border-white/80 shadow-sm" />
-            </div>
-          </div>
+          <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-transparent bg-clip-text bg-gradient-to-b from-amber-200 via-amber-400 to-amber-500 drop-shadow-[0_3px_0_rgba(0,0,0,0.65)]">
+            LUDO ROYALE
+          </h1>
         </div>
 
         {/* ONLY THREE MAIN PLAY OPTIONS */}
@@ -511,12 +582,8 @@ export default function App() {
             }}
             className="w-full glossy-gold-card rounded-3xl bg-gradient-to-b from-sky-400/90 via-blue-600/95 to-blue-900/95 px-5 py-3.5 flex items-center gap-4 text-left hover:brightness-110 transition-all cursor-pointer"
           >
-            <div className="w-16 h-16 rounded-2xl bg-blue-950/65 border border-amber-300/70 p-1 flex items-center justify-center shrink-0">
-              <img
-                src={GAME_ASSETS.icons.computer}
-                alt={strings.computer}
-                className="w-full h-full object-contain"
-              />
+            <div className="w-16 h-16 rounded-2xl bg-blue-950/65 border border-amber-300/70 p-1.5 flex items-center justify-center shrink-0">
+              <ComputerIcon className="w-full h-full" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-xl font-extrabold tracking-wide text-white drop-shadow-xs">
@@ -535,12 +602,8 @@ export default function App() {
             }}
             className="w-full glossy-gold-card rounded-3xl bg-gradient-to-b from-emerald-400/90 via-emerald-600/95 to-emerald-800/95 px-5 py-3.5 flex items-center gap-4 text-left hover:brightness-110 transition-all cursor-pointer"
           >
-            <div className="w-16 h-16 rounded-2xl bg-emerald-950/65 border border-amber-300/70 p-1 flex items-center justify-center shrink-0">
-              <img
-                src={GAME_ASSETS.icons.passNPlay}
-                alt={strings.passNPlay}
-                className="w-full h-full object-contain"
-              />
+            <div className="w-16 h-16 rounded-2xl bg-emerald-950/65 border border-amber-300/70 p-1.5 flex items-center justify-center shrink-0">
+              <PassNPlayIcon className="w-full h-full" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-xl font-extrabold tracking-wide text-white drop-shadow-xs">
@@ -560,12 +623,8 @@ export default function App() {
             }}
             className="w-full glossy-gold-card rounded-3xl bg-gradient-to-b from-amber-300/95 via-amber-500/95 to-amber-700/95 px-5 py-3.5 flex items-center gap-4 text-left hover:brightness-110 transition-all cursor-pointer"
           >
-            <div className="w-16 h-16 rounded-2xl bg-blue-950/75 border border-amber-200/80 p-1 flex items-center justify-center shrink-0">
-              <img
-                src={GAME_ASSETS.icons.onlineRoom}
-                alt={strings.onlineRoom}
-                className="w-full h-full object-contain"
-              />
+            <div className="w-16 h-16 rounded-2xl bg-blue-950/75 border border-amber-200/80 p-1.5 flex items-center justify-center shrink-0">
+              <OnlineRoomIcon className="w-full h-full" />
             </div>
             <div className="min-w-0 flex-1">
               <div className="text-xl font-extrabold tracking-wide text-slate-950">
@@ -578,10 +637,6 @@ export default function App() {
           </button>
         </div>
       </main>
-
-      <footer className="relative z-10 pb-4 text-center text-[11px] text-blue-300/75">
-        Offline & 6-Digit Online Room Ludo
-      </footer>
 
       {/* Minimal Guest Name & Avatar Quick Editor Modal */}
       {editingGuest && (

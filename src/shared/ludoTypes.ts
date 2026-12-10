@@ -51,6 +51,15 @@ export interface MoveEvent {
   timestamp: number;
 }
 
+export interface RollEvent {
+  playerId: string;
+  color: PlayerColor;
+  diceValue: number;
+  autoPassed: boolean;
+  tripleSixForfeited: boolean;
+  timestamp: number;
+}
+
 export interface LudoGameState {
   matchId: string;
   mode: GameMode;
@@ -66,6 +75,7 @@ export interface LudoGameState {
   rankings: string[]; // player IDs in placement order
   turnDeadline: number | null;
   lastMove: MoveEvent | null;
+  lastRoll?: RollEvent | null;
   turnNumber: number;
   startedAt: number;
   finishedAt: number | null;

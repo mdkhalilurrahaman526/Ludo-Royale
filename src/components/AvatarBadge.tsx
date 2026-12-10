@@ -45,9 +45,7 @@ export function AvatarBadge({ avatarId, name, size = 'md', ringColor }: AvatarBa
           alt={name || avatar.name}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className={`w-full h-full ${
-            avatar.imageUrl.includes('/assets/game/') ? 'object-contain' : 'object-cover rounded-full border border-amber-400/60'
-          }`}
+          className="w-full h-full object-cover rounded-full border border-amber-400/70"
         />
       ) : (
         <div

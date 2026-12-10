@@ -1,7 +1,8 @@
 import { RotateCcw, X } from 'lucide-react';
 import { APP_VERSION, type AppSettingsData } from '../client/localStore.ts';
+import { soundEngine, type MusicTheme } from '../client/soundEngine.ts';
 import { LANGUAGE_OPTIONS, UI_STRINGS, type AppLanguage } from '../shared/catalog.ts';
-import { GAME_ASSETS } from '../shared/gameAssets.ts';
+import { MusicIcon, SettingsIcon, SoundIcon } from './RoyaleIcons.tsx';
 
 interface SettingsModalProps {
   settings: AppSettingsData;
@@ -9,6 +10,12 @@ interface SettingsModalProps {
   onReset: () => void;
   onClose: () => void;
 }
+
+const MUSIC_THEMES: Array<{ id: MusicTheme; label: string }> = [
+  { id: 'royal_lounge', label: 'Royal Lounge' },
+  { id: 'starlight', label: 'Starlight' },
+  { id: 'zen_breeze', label: 'Zen Breeze' },
+];
 
 export function SettingsModal({ settings, onUpdate, onReset, onClose }: SettingsModalProps) {
   const strings = UI_STRINGS[settings.language];
@@ -18,12 +25,15 @@ export function SettingsModal({ settings, onUpdate, onReset, onClose }: Settings
       <div className="w-full max-w-sm rounded-3xl border-2 border-amber-400 bg-gradient-to-b from-blue-900 to-blue-950 text-white p-6 shadow-2xl space-y-5">
         <div className="flex items-center justify-between pb-3 border-b border-blue-700/80">
           <div className="flex items-center gap-2.5">
-            <img src={GAME_ASSETS.icons.settings} alt="Settings" className="w-7 h-7 object-contain" />
+            <SettingsIcon className="w-7 h-7" />
             <h2 className="text-lg font-extrabold text-amber-300">{strings.settings}</h2>
           </div>
           <button
             type="button"
-            onClick={onClose}
+            onClick={() => {
+              soundEngine.playClick();
+              onClose();
+            }}
             aria-label="Close settings"
             className="p-1.5 rounded-lg text-blue-200 hover:text-white cursor-pointer"
           >
@@ -34,9 +44,9 @@ export function SettingsModal({ settings, onUpdate, onReset, onClose }: Settings
         <div className="space-y-3">
           {(
             [
-              { key: 'sfx', label: strings.sound, icon: GAME_ASSETS.icons.sound },
-              { key: 'music', label: strings.music, icon: GAME_ASSETS.icons.music },
-              { key: 'vibration', label: strings.vibration, icon: null },
+              { key: 'sfx', label: strings.sound },
+              { key: 'music', label: strings.music },
+              { key: 'vibration', label: strings.vibration },
             ] as const
           ).map((item) => (
             <div
@@ -44,19 +54,19 @@ export function SettingsModal({ settings, onUpdate, onReset, onClose }: Settings
               className="px-3.5 py-2.5 rounded-xl bg-blue-950/70 border border-blue-700/70 flex items-center justify-between gap-2"
             >
               <div className="flex items-center gap-2.5">
-                {item.icon && (
-                  <img src={item.icon} alt={item.label} className="w-6 h-6 object-contain shrink-0" />
-                )}
+                {item.key === 'sfx' && <SoundIcon className="w-6 h-6 shrink-0" muted={!settings.audio.sfx} />}
+                {item.key === 'music' && <MusicIcon className="w-6 h-6 shrink-0" />}
                 <span className="text-sm font-semibold">{item.label}</span>
               </div>
               <button
                 type="button"
-                onClick={() =>
+                onClick={() => {
+                  soundEngine.playClick();
                   onUpdate({
                     ...settings,
                     audio: { ...settings.audio, [item.key]: !settings.audio[item.key] },
-                  })
-                }
+                  });
+                }}
                 className={`h-8 px-3.5 rounded-lg text-xs font-extrabold cursor-pointer transition-colors ${
                   settings.audio[item.key]
                     ? 'bg-emerald-500 text-slate-950'
@@ -67,6 +77,27 @@ export function SettingsModal({ settings, onUpdate, onReset, onClose }: Settings
               </button>
             </div>
           ))}
+
+          {/* Calm Music Theme */}
+          <div className="px-3.5 py-2.5 rounded-xl bg-blue-950/70 border border-blue-700/70 flex items-center justify-between gap-3">
+            <span className="text-sm font-semibold">Music Melody</span>
+            <select
+              value={settings.audio.musicTheme ?? 'royal_lounge'}
+              onChange={(e) =>
+                onUpdate({
+                  ...settings,
+                  audio: { ...settings.audio, musicTheme: e.target.value as MusicTheme },
+                })
+              }
+              className="h-8 px-2.5 rounded-lg bg-blue-800 border border-blue-600 text-xs font-bold text-white"
+            >
+              {MUSIC_THEMES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
 
           {/* Language Selection */}
           <div className="px-3.5 py-2.5 rounded-xl bg-blue-950/70 border border-blue-700/70 flex items-center justify-between gap-3">
@@ -89,7 +120,10 @@ export function SettingsModal({ settings, onUpdate, onReset, onClose }: Settings
 
         <button
           type="button"
-          onClick={onReset}
+          onClick={() => {
+            soundEngine.playClick();
+            onReset();
+          }}
           className="w-full h-10 rounded-xl border border-amber-400/60 bg-blue-900/80 hover:bg-blue-800 text-xs font-bold text-amber-200 inline-flex items-center justify-center gap-2 cursor-pointer"
         >
           <RotateCcw size={14} />

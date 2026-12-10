@@ -2,9 +2,9 @@ import type { AppLanguage } from '../shared/catalog.ts';
 import type { AudioSettings } from './soundEngine.ts';
 
 const GUEST_STORAGE_KEY = 'ludo_royale_guest_prefs_v2';
-const SETTINGS_STORAGE_KEY = 'ludo_royale_settings_v2';
+const SETTINGS_STORAGE_KEY = 'ludo_royale_settings_v3';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.0';
 
 export interface LocalGuestPrefs {
   guestId: string;
@@ -21,7 +21,7 @@ export interface AppSettingsData {
 }
 
 export const DEFAULT_SETTINGS: AppSettingsData = {
-  audio: { sfx: true, music: false, vibration: true },
+  audio: { sfx: true, music: true, vibration: true, musicTheme: 'royal_lounge' },
   language: 'en',
   gameSpeed: 'normal',
 };
@@ -73,7 +73,10 @@ export function loadAppSettings(): AppSettingsData {
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<AppSettingsData>;
       return {
-        audio: parsed.audio ?? DEFAULT_SETTINGS.audio,
+        audio: {
+          ...DEFAULT_SETTINGS.audio,
+          ...(parsed.audio ?? {}),
+        },
         language: parsed.language ?? DEFAULT_SETTINGS.language,
         gameSpeed: parsed.gameSpeed === 'fast' ? 'fast' : 'normal',
       };

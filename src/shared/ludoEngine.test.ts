@@ -6,6 +6,7 @@ import {
   createGameState,
   getGlobalTrackIndex,
   getLegalTokenIds,
+  getSingleAutoMoveTokenId,
   skipTurnOnTimeout,
 } from './ludoEngine.ts';
 import { chooseAITokenMove } from './ludoAI.ts';
@@ -134,4 +135,20 @@ test('skipTurnOnTimeout passes turn without rolling dice', () => {
   assert.equal(next.diceValue, null);
   assert.equal(next.players[0].rollsCount, 0);
   assert.equal(next.turnNumber, 2);
+});
+
+test('getSingleAutoMoveTokenId detects single movable token and records lastRoll', () => {
+  const state = makeTwoPlayerGame();
+  state.tokens.red[0].progress = 5;
+  const rolledOneOption = applyDiceRoll(state, 'p1', 3);
+  assert.equal(rolledOneOption.state.lastRoll?.color, 'red');
+  assert.equal(rolledOneOption.state.lastRoll?.diceValue, 3);
+  assert.equal(getSingleAutoMoveTokenId(rolledOneOption.state), 0);
+
+  // Rolling 6 when yard tokens can also enter requires player choice
+  const stateTwoChoices = makeTwoPlayerGame();
+  stateTwoChoices.tokens.red[0].progress = 5;
+  const rolledSix = applyDiceRoll(stateTwoChoices, 'p1', 6);
+  assert.equal(rolledSix.state.legalTokenIds.length, 4);
+  assert.equal(getSingleAutoMoveTokenId(rolledSix.state), null);
 });
