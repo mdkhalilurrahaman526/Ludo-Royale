@@ -1,0 +1,22 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "rooms": {
+      "$roomCode": {
+        ".read": "$roomCode.matches(/^[0-9]{6}$/)",
+        ".write": false
+      }
+    },
+    "leaderboard": {
+      ".read": true,
+      ".write": false
+    },
+    "config": {
+      "public": {
+        ".read": true,
+        ".write": false
+      }
+    }
+  }
+}

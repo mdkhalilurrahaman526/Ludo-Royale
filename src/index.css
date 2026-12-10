@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', system-ui, sans-serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #07163b;
+    color: #ffffff;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.royal-arena-bg {
+  background-color: #07163b;
+  background-image:
+    linear-gradient(180deg, rgba(4, 14, 42, 0.34) 0%, rgba(4, 14, 42, 0.48) 100%),
+    url('/assets/game/backgrounds/main_background.png');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+.royal-play-bg {
+  background-color: #0a2a6c;
+  background-image:
+    linear-gradient(180deg, rgba(4, 14, 42, 0.16) 0%, rgba(4, 14, 42, 0.28) 100%),
+    url('/assets/game/backgrounds/main_background.png');
+  background-size: cover, cover;
+  background-position: center, center;
+  background-repeat: no-repeat, no-repeat;
+}
+
+.glossy-gold-card {
+  position: relative;
+  border: 2px solid #facc15;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.3),
+    0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.glossy-gold-card:active {
+  transform: translateY(2px);
+}
+
+@keyframes dice-tumble {
+  0% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-16deg) scale(1.06); }
+  50% { transform: rotate(14deg) scale(1.08); }
+  75% { transform: rotate(-8deg) scale(1.04); }
+  100% { transform: rotate(0deg) scale(1); }
+}
+
+.animate-dice-tumble {
+  animation: dice-tumble 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.animate-dice-tumble-fast {
+  animation: dice-tumble 0.14s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-dice-tumble,
+  .animate-dice-tumble-fast {
+    animation: none !important;
+  }
+}

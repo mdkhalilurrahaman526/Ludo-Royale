@@ -1,0 +1,6 @@
+{
+  "name": "Ludo Royale",
+  "description": "Online and offline multiplayer tabletop Ludo game with six-digit private room codes, matchmaking, AI opponents, tournaments, rewards shop, and admin console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
